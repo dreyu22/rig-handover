@@ -1,8 +1,9 @@
 ---
 plan: morning-digest
-status: ready
+status: done
 owner: rook
 opened: 2026-10-29
+closed: 2026-12-14
 ---
 
 # Morning digest
@@ -77,3 +78,19 @@ page again with `LANE_MARKER` unset (the banner reads "no marker set") and uploa
 link. Move this plan to `docs/plans/done/` with its issue list.
 
 Done when: the preview link no longer shows the lane marker.
+
+## Issues
+
+| # | Issue | Blocked by | Worker | Closed |
+|---|-------|-----------|--------|--------|
+| 1 | Digest types: DigestRow + readNight signature | — | claude-code · opus-5.5 · low | 2026-12-14 |
+| 2 | Run log reader | #1 | claude-code · opus-5.5 · low | 2026-12-14 |
+| 3 | Digest page: GET /digest/:night | #1 | claude-code · sonnet-5.5 · low | 2026-12-14 |
+| 4 | Digest JSON: GET /api/digest/:night | #1 | claude-code · haiku-5.5 · default | 2026-12-14 |
+| 5 | Board links each night to its digest | #1 | claude-code · sonnet-5.5 · low | 2026-12-14 |
+| 6 | Route tests for digest page and JSON | #1 | claude-code · sonnet-5.5 · low | 2026-12-14 |
+| 7 | Preview for review | #2, #3, #4, #5 | claude-code · opus-5.5 · low | 2026-12-14 |
+| 8 | Clean up: take the lane marker off the preview | #7 | claude-code · opus-5.5 · low | 2026-12-14 |
+
+#7 was closed once before the review was in and reopened; it closed for good when the reviewer had seen
+the preview. The preview at https://dreyu22.github.io/rig-handover/ now reads "no marker set" (ADR 0003).
