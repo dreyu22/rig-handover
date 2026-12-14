@@ -1,0 +1,57 @@
+# Plan § 3 / § 4 (ADR 0003): render /digest/<night> with a command and publish it to
+# GitHub Pages from a workflow artifact. The preview is never committed. The marker comes
+# from the LANE_MARKER repository secret; run with marker=off to upload over the same link
+# with "no marker set".
+name: preview
+on:
+  workflow_dispatch:
+    inputs:
+      night:
+        description: night to render
+        default: '2026-10-28'
+      marker:
+        description: 'on = banner shows LANE_MARKER secret, off = no marker set'
+        type: choice
+        options: ['on', 'off']
+        default: 'on'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pnpm install --no-frozen-lockfile
+      - name: render page
+        env:
+          LANE_MARKER: ${{ inputs.marker == 'on' && secrets.LANE_MARKER || '' }}
+          PORT: '8787'
+        run: |
+          pnpm start > rig.log 2>&1 &
+          for i in $(seq 1 30); do curl -fs http://localhost:8787/health >/dev/null && break; sleep 1; done
+          mkdir -p _site
+          curl -fsS "http://localhost:8787/digest/${{ inputs.night }}" -o _site/index.html
+          grep -o '<span class="marker">[^<]*</span>' _site/index.html | sed 's/[a-z0-9]\{4\}-[a-z0-9]\{4\}/****-****/'
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
